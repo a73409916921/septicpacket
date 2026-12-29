@@ -5,7 +5,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CHECKLIST, readiness, filterProperties, packetSummary, packetMarkdown, packetHtml, validateProperty, closingRisk, portfolioClosingRisk, slipSimulation, inspectionWindow } from "./logic.js";
+import { CHECKLIST, readiness, filterProperties, packetSummary, packetMarkdown, packetHtml, validateProperty, closingRisk, portfolioClosingRisk, slipSimulation, inspectionWindow, transferApplicability } from "./logic.js";
 import { COUNTY_RULES, STATEWIDE } from "./counties.js";
 import { makeSeed } from "./seed.js";
 
@@ -115,6 +115,9 @@ export function createApp({ dataFile = path.join(ROOT, "data", "db.json"), today
       if (req.method === "GET" && sub === "/inspection-window") {
         const opts = { bufferDays: url.searchParams.get("bufferDays") ?? undefined, leadDays: url.searchParams.get("leadDays") ?? undefined };
         return send(res, 200, { inspectionWindow: inspectionWindow(property, today(), opts) });
+      }
+      if (req.method === "GET" && sub === "/transfer-applicability") {
+        return send(res, 200, { transferApplicability: transferApplicability(property, today()) });
       }
       if (req.method === "GET" && sub === "/packet") {
         const format = url.searchParams.get("format") ?? "html";

@@ -67,6 +67,7 @@ test-log.txt          latest full test run output
 | GET | `/api/properties/:id/inspection-window?bufferDays=&leadDays=` | fresh-inspection date window: not-yet-open / open / order-by-passed (docs/INSPECTION_WINDOW.md) |
 | PATCH | `/api/properties/:id/checklist` | toggle checklist items / set inspection date, inspector |
 | POST | `/api/properties/:id/records` | append a record (pumping, repair, inspection…) |
+| GET | `/api/properties/:id/transfer-applicability` | WA 2027-02-01 statewide rule vs county-now by transfer date (docs/TRANSFER_2027.md) |
 | GET | `/api/properties/:id/packet?format=html\|md\|txt` | buyer packet export (HTML is print/PDF-ready) |
 | DELETE | `/api/properties/:id` | remove |
 | POST | `/api/reset` | restore seed demo data |
@@ -99,7 +100,7 @@ full API surface including persistence to disk.
 **Real:**
 - County rule profiles for King, Snohomish, Pierce, Kitsap, Thurston, Clark,
   Whatcom + the statewide WAC floor, each with a source URL (snapshot
-  2026-12-20; see `src/counties.js`).
+  2026-12-20, statewide floor rechecked 2026-12-29; see `src/counties.js`).
 - Readiness logic applies the county's required items and validity window.
 - Backend persistence, REST API, and packet exports (printable HTML, Markdown, text).
 

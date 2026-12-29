@@ -66,6 +66,44 @@ export function inspectionStatus(property, today = new Date(), rule = countyRule
   return { state: "current", expiresOn, daysLeft, validityMonths, label: `Inspection current (${daysLeft}d left, ${rule.county} ${validityMonths}-month window)` };
 }
 
+// Statewide transfer-inspection applicability by transfer/closing date.
+// Primary: WAC 246-272A-0270(1)(k) rechecked 2026-12-29 at
+// https://app.leg.wa.gov/wac/default.aspx?cite=246-272A-0270
+// (i) records-to-buyer now; (ii) third-party inspection beginning
+// 2027-02-01, health officer may remove it where compliance evidence +
+// prior authorized inspection; (iii) proprietary per manufacturer from
+// 2027-02-01; (iv) submit results to local health jurisdiction.
+// County sale programs may already require inspection before that date.
+export const WA_TRANSFER_INSPECTION_FROM = "2027-02-01";
+export function transferApplicability(property, today = new Date()) {
+  const rule = countyRule(property?.county);
+  const countyNow = rule.county !== "Washington (statewide floor)";
+  const transferDate = toDate(property?.closingDate) ? property.closingDate : null;
+  const daysToRule = daysBetween(today, WA_TRANSFER_INSPECTION_FROM);
+  const proprietary = /proprietary|atu|advan|glendon/i.test(property?.systemType ?? "");
+  let state, label;
+  if (!transferDate) {
+    state = "unknown-date";
+    label = `No transfer date set; statewide inspection applies to transfers from ${WA_TRANSFER_INSPECTION_FROM}${countyNow ? `, and ${rule.county} county program already applies` : ""}`;
+  } else if (transferDate < WA_TRANSFER_INSPECTION_FROM) {
+    state = countyNow ? "county-now-state-later" : "state-not-yet";
+    label = countyNow
+      ? `Transfer ${transferDate} is before statewide ${WA_TRANSFER_INSPECTION_FROM}, but ${rule.county} county program applies now`
+      : `Transfer ${transferDate} is before statewide ${WA_TRANSFER_INSPECTION_FROM}; records-to-buyer duty still applies, verify county rules`;
+  } else {
+    state = "state-applies";
+    label = `Transfer ${transferDate} is on/after ${WA_TRANSFER_INSPECTION_FROM}: authorized third-party inspection required statewide (health officer may remove it with compliance evidence + prior authorized inspection)${proprietary ? "; proprietary product inspection per manufacturer also applies" : ""}`;
+  }
+  return {
+    state, label, transferDate, statewideFrom: WA_TRANSFER_INSPECTION_FROM,
+    daysToRule, countyProgramAppliesNow: countyNow, county: rule.county,
+    recordsDutyNow: true, waiverPossible: state === "state-applies",
+    proprietaryInspectionApplies: proprietary && transferDate !== null && transferDate >= WA_TRANSFER_INSPECTION_FROM,
+    source: "https://app.leg.wa.gov/wac/default.aspx?cite=246-272A-0270",
+    checkedOn: "2026-12-29",
+  };
+}
+
 export function requiredChecklist(property, rule = countyRule(property?.county)) {
   const keys = new Set(rule.requiredKeys ?? CHECKLIST.filter((i) => i.required).map((i) => i.key));
   // Proprietary systems need the manufacturer inspection (WAC 246-272A-0270(1)(k)(iii) from 2027-02-01).
@@ -114,6 +152,7 @@ export function readiness(property, today = new Date()) {
     requiredKeys: required.map((i) => i.key),
     inspection: { ...insp, expiresOn: insp.expiresOn ? insp.expiresOn.toISOString().slice(0, 10) : null },
     daysToClosing, urgency, closingRisk: closing,
+    transferApplicability: transferApplicability(property, today),
     countyRule: {
       county: rule.county, program: rule.program, inForce: rule.inForce,
       whoCanInspect: rule.whoCanInspect, validityNote: rule.validityNote, source: rule.source,
@@ -152,6 +191,7 @@ export function packetSummary(property, today = new Date()) {
     `Closing date: ${property.closingDate || "not set"}${r.daysToClosing !== null ? ` (${r.daysToClosing} days)` : ""}`,
     `Readiness: ${r.score}% (${r.status}) · ${r.inspection.label}`,
     `At closing: ${r.closingRisk.label} Action: ${r.closingRisk.action}`,
+    `2027 statewide rule: ${r.transferApplicability.label}`,
     "",
     "Checklist:",
     ...CHECKLIST.map((i) => `  [${property.checklist?.[i.key] ? "x" : " "}] ${i.label}${requiredKeys.has(i.key) ? " (required)" : ""}`),
