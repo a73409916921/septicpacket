@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SepticPacket — WA septic transfer packets, ready before closing</title>
+  <meta name="description" content="For Washington listing agents and OSS inspectors: assemble the septic records packet buyers and counties require, and see blockers before they delay closing." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="brand">🗂️ SepticPacket</div>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#demo">Live demo</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Washington · On-site sewage systems · State transfer inspection from 1 Feb 2027</p>
+      <h1>The septic packet, ready before it can delay closing.</h1>
+      <p class="lede">
+        Washington sellers on septic must already hand buyers every available maintenance
+        and repair record — and from 1 February 2027, an authorized transfer inspection
+        joins the list (WAC 246-272A-0270). Most counties already run their own sale
+        program, each with different forms, inspectors, and validity windows.
+        SepticPacket knows which rules apply to your listing and flags what's missing
+        while there's still time to fix it.
+      </p>
+      <div class="stats">
+        <div><strong>~950k</strong><span>septic systems in WA</span></div>
+        <div><strong>~5,000/yr</strong><span>Pierce County sale reports (RSS)</span></div>
+        <div><strong>27%</strong><span>of Kitsap sale inspections find significant deficiencies</span></div>
+        <div><strong>7 counties</strong><span>rule profiles in this demo</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="button primary" href="#demo">Try the demo ↓</a>
+        <a class="button" href="#pricing">See pricing hypothesis</a>
+      </div>
+      <p class="fineprint">Demo with seed data. Not legal advice — always verify requirements with your local health jurisdiction.</p>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <div class="grid3">
+        <article class="card">
+          <h3>1. Add the listing</h3>
+          <p>Address, county, system type, closing date. The county rule profile attaches automatically: who may inspect, how long the inspection stays valid, and which records that county requires.</p>
+        </article>
+        <article class="card">
+          <h3>2. See blockers early</h3>
+          <p>A readiness score per listing, sorted by closing date. Expired inspection in Pierce (6-month report window)? Missing as-built in Snohomish? It shows up at listing time, not in escrow.</p>
+        </article>
+        <article class="card">
+          <h3>3. Hand over one packet</h3>
+          <p>Export a printable buyer packet (HTML/PDF-ready, Markdown, or text) with the checklist, records, blockers, and county source. The buyer inherits the record — so the next sale starts where this one ended.</p>
+        </article>
+      </div>
+      <div class="card">
+        <h3>County rules in this demo</h3>
+        <p class="muted">Snapshot checked 20 Dec 2026. Every profile links to its source in the app; verify before relying on it.</p>
+        <table class="county-table">
+          <thead><tr><th>County</th><th>Sale program</th><th>Who inspects</th><th>Validity</th></tr></thead>
+          <tbody>
+            <tr><td>King</td><td>Time-of-sale inspection</td><td>Licensed OSM</td><td>12 months</td></tr>
+            <tr><td>Snohomish</td><td>Report of Property Transfer</td><td>Certified septic contractor</td><td>12 months</td></tr>
+            <tr><td>Pierce</td><td>Report of System Status</td><td>TPCHD-certified company</td><td>Report 6 months; RSS 12</td></tr>
+            <tr><td>Kitsap</td><td>Property Conveyance Inspection</td><td>Health District</td><td>3 yrs standard / 1 yr alternative</td></tr>
+            <tr><td>Thurston</td><td>Time of Transfer Evaluation</td><td>Certified pumper / specialist / installer</td><td>12 months</td></tr>
+            <tr><td>Clark</td><td>Current report on file at listing</td><td>Certified O&amp;M specialist</td><td>Within 1 year of sale</td></tr>
+            <tr><td>Whatcom</td><td>ROSS on file at listing</td><td>Licensed O&amp;M Specialist</td><td>No fixed window published</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="why card">
+      <h2>Why this has a moat</h2>
+      <ul>
+        <li><strong>Parcel-level record graph:</strong> every packet adds inspection, pumping, and repair history tied to a property — data that compounds and can't be scraped.</li>
+        <li><strong>County rule database:</strong> inspector authorization, forms, waivers, and validity windows differ by jurisdiction and change over time.</li>
+        <li><strong>Three-sided workflow:</strong> inspectors deliver into the packet, agents request from it, buyers inherit it.</li>
+      </ul>
+    </section>
+
+    <section id="demo" class="demo">
+      <div class="demo-head">
+        <div>
+          <h2>Live demo</h2>
+          <p>Seed listings across King, Snohomish, Pierce, and Kitsap counties, served by the Node API with JSON persistence — reload-safe, no localStorage. Toggle checklist items, add a property or record, export the packet.</p>
+        </div>
+        <button id="resetDemo" class="button small" type="button">Reset demo data</button>
+      </div>
+      <div id="apiError" class="blockers" hidden></div>
+
+      <div class="toolbar">
+        <label>Search <input id="search" type="search" placeholder="address, city, county, agent…" /></label>
+        <label>Status
+          <select id="statusFilter">
+            <option value="all">All</option>
+            <option value="ready">Ready</option>
+            <option value="at-risk">At risk</option>
+            <option value="blocked">Blocked</option>
+          </select>
+        </label>
+        <div id="summary" class="summary" aria-live="polite"></div>
+        <div id="slipSim" class="summary" aria-live="polite"></div>
+      </div>
+
+      <div class="demo-grid">
+        <div id="propertyList" class="property-list"></div>
+        <div id="propertyDetail" class="property-detail card"></div>
+      </div>
+
+      <details class="card add-box">
+        <summary><strong>Add a property</strong></summary>
+        <form id="addForm">
+          <label>Address <input name="address" required placeholder="123 Main St" /></label>
+          <label>City <input name="city" required placeholder="Olympia" /></label>
+          <label>County <input name="county" required placeholder="Thurston" /></label>
+          <label>System type <input name="systemType" placeholder="Gravity, 3-bedroom" /></label>
+          <label>Listing agent <input name="agent" placeholder="Name" /></label>
+          <label>Closing date <input name="closingDate" type="date" /></label>
+          <label>Last inspection <input name="lastInspection" type="date" /></label>
+          <button class="button primary" type="submit">Add property</button>
+          <p id="formError" class="error" role="alert"></p>
+        </form>
+      </details>
+    </section>
+
+    <section id="pricing">
+      <h2>Pricing hypothesis <span class="muted">(to test — nothing is for sale here)</span></h2>
+      <div class="grid3">
+        <article class="card price">
+          <h3>Per packet</h3>
+          <p class="amount">$29</p>
+          <p>Per property, per sale. For agents/sellers who need one packet done right. Small next to county fees sellers already pay ($245 Snohomish RPT review; Pierce RSS listed at $480).</p>
+        </article>
+        <article class="card price featured">
+          <h3>Inspector team</h3>
+          <p class="amount">$79<span>/mo</span></p>
+          <p>Unlimited packets, branded buyer delivery, closing-date radar for your book of inspections.</p>
+        </article>
+        <article class="card price">
+          <h3>Brokerage</h3>
+          <p class="amount">$149<span>/mo</span></p>
+          <p>All listings, team seats, county-rule updates, and a portfolio view of every septic closing.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>SepticPacket MVP · Built as a demo · Sources and scoring in <code>ideas.md</code> · Verify county rules locally; not legal advice.</p>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

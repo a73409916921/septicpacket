@@ -1,0 +1,12 @@
+{
+  "description": "WA septic property-transfer packet MVP (demo, seed data)",
+  "name": "septicpacket-mvp",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/server.js",
+    "serve": "node src/server.js"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}

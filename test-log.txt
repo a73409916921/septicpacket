@@ -1,0 +1,48 @@
+SepticPacket test log
+Date: 2026-12-25T13:53:16Z
+Command: node --test (in ~/workspace/septicpacket-mvp)
+Node: v24.22.1
+
+✔ health + counties endpoints (120.805193ms)
+✔ seeded properties list with readiness; filter works (95.556492ms)
+✔ create property validates and persists to JSON file (36.388718ms)
+✔ checklist patch + record add + readiness + packet exports (79.882981ms)
+✔ 404s, static serving, and reset (22.389891ms)
+✔ expires-before-closing: valid today, dead at closing (Pierce 6mo) (47.289277ms)
+✔ readiness blocks on expires-before-closing even with full checklist (5.220084ms)
+✔ safe / tight-at-closing / slip tolerance (5.66397ms)
+✔ expired / missing / unknown-validity / no-closing-date never fabricate (0.555324ms)
+✔ Kitsap alternative window applies at closing too (0.309244ms)
+✔ portfolioClosingRisk sorts worst-first (5.24457ms)
+✔ packet exports carry the at-closing line (2.536397ms)
+✔ API: per-property and portfolio closing-risk (132.7307ms)
+✔ impossible dates never roll over into a false safe (28.500451ms)
+✔ month-end validity clamps, never overflows (0.325609ms)
+✔ addMonths crosses year boundary (7.385984ms)
+✔ daysBetween is signed and date-only (0.398618ms)
+✔ inspectionStatus: missing / expired / expiring / current (1.041753ms)
+✔ readiness: complete packet is ready with no blockers (1.85872ms)
+✔ readiness: missing required items block and score drops (5.672252ms)
+✔ readiness: expired inspection blocks even if checklist is ticked (0.617738ms)
+✔ readiness: closing urgency buckets (2.170147ms)
+✔ filterProperties searches and filters by status, sorted by closing (53.651605ms)
+✔ seed data covers ready and blocked states (2.555335ms)
+✔ packetSummary contains address, checklist and disclaimer (4.350759ms)
+✔ validateProperty requires address/city/county (0.308533ms)
+✔ county rules change required items and validity (Pierce 6mo vs King 12mo) (0.339289ms)
+✔ unknown county falls back to statewide floor with unspecified validity (3.831119ms)
+✔ Kitsap alternative systems get the 12-month window, standard gets 36 (0.727382ms)
+✔ packetMarkdown and packetHtml are real exports with county source (0.938508ms)
+✔ slip breaks a tight closing: +7 tightens, +14 newly expires (8.832715ms)
+✔ safe portfolio: default scenarios break nothing; inputs not mutated (1.701754ms)
+✔ already-exposed / unknown-validity / no-closing-date never newly exposed (0.841233ms)
+✔ slipDays sanitized: deduped, sorted, invalid/out-of-range dropped (0.547832ms)
+✔ API: GET /api/closing-risk/slip?days= + UI wired (37.577773ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 790.187078
